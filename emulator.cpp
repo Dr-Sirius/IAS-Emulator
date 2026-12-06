@@ -1,4 +1,5 @@
 #include <bitset>
+#include <csignal>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -12,6 +13,7 @@
 #define DEBUG_MEM_DUMP true
 #define DEBUG_MEM_DUMP_BIN false
 #define MEMMAX 999
+#define CYCLEMAX 10000
 
 using std::string;
 
@@ -229,7 +231,6 @@ void loadInstrIntoMEM(int40_t address, INSTRUCTION instr1 = {HALT},
  * <-MBR(8:19))
  **/
 void fetchInstr(CPU_ALU &ALU, CPU_CU &CU) {
-  std::println("HERE AT FETCH");
 #if DEBUG_FETCH_CYCLE
   std::println("MAR <- PC");
 
@@ -451,7 +452,6 @@ void execution(CPU_ALU &ALU, CPU_CU &CU) {
       CU.PC = CU.MAR;
       right = true;
       fetchInstr(ALU, CU);
-      std::println("HERE AT JUMP AF FETCH");
     }
     break;
   }
@@ -603,7 +603,23 @@ int40_t loadFileDataIntoMem(std::vector<int64_t> data, bool getPC = false) {
 // CU.PC = 3;
 // }
 
+void onCInt(int sig) {
+  std::println("{:-^100}", "MEMORY DUMP ");
+  for (size_t i = 0; i < MEMMAX; ++i) {
+#if DEBUG_MEM_DUMP_BIN
+    std::println("ADDR {} - {}", binString(i), binString(MEMORY[i]));
+#else
+    std::println("ADDR {}:\n INT VAL -> {}\n BIN VAL -> {}\n", i,
+                 MEMORY[i].getVal(), binString(MEMORY[i]));
+
+#endif
+    exit(sig);
+  }
+}
+
 int main(int argc, char *argv[]) {
+
+  signal(SIGINT, onCInt);
 
   if (argc == 1) {
     std::println("ERROR: no input files");
@@ -645,7 +661,7 @@ int main(int argc, char *argv[]) {
 
   // program(ALU, CU);
 
-  while (!shouldHalt) {
+  while (!shouldHalt && cycleCount <= CYCLEMAX) {
     if (right) {
 
       instrSetup(ALU, CU);
