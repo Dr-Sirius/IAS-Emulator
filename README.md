@@ -16,7 +16,7 @@ Examples programs can be found [here](https://github.com/Dr-Sirius/IAS-Assembler
 ### Running A Program
 Once the required files have been obtained, a program can be loaded and ran simply by calling
 ```
-iasem <source-file>.imm <source-file>.iim
+iasem <memory-map>.imm <instr-map>.iim
 ```
 
 Currently the program will output the values stored in the registers at the end of each cycle, as well as the values stored in memory
